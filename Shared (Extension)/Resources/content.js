@@ -3,16 +3,25 @@
     
     const PAGE_STYLE_ID = "tdx-no-more-purple-page";
     const FEED_STYLE_ID = "tdx-no-more-purple-feed";
+    const SEARCH_STYLE_ID = "tdx-dark-global-search";
     const DODGER_BLUE = "#1e90ff";
     const HEADER_GRAY = "#99a2b1";
     const LABEL_GRAY = "#8d96a8";
     const ICON_GRAY = "#889fc7";
     const TITLE_GRAY = "#a0a8b7";
-    const PANEL_BG = "#262a31";
+    const PANEL_BG = "#282c34";
     const CONTROL_BG = "#2e333c";
     const HOME_ICON_SVG = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 576 512'%3E%3Cpath fill='%23889fc7' d='M575.8 255.5c0 18-15 32.1-32 32.1h-32l.7 160.2c0 35.5-28.8 64.2-64.2 64.2H384c-35.3 0-64-28.7-64-64v-64c0-17.7-14.3-32-32-32s-32 14.3-32 32v64c0 35.3-28.7 64-64 64H128.1c-35.5 0-64.2-28.8-64.2-64.2l.7-160.2h-32c-18 0-32-14-32-32.1 0-9 3-17 10-24L266.4 8c6-5.3 13.7-8 21.6-8s15.6 2.7 21.6 8L565.7 231.5c7 7 10.1 15 10.1 24z'/%3E%3C/svg%3E\")";
     
     const NOTIFICATION_ICON_SVG = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath fill='%231e90ff' d='M224 512c35.3 0 64-28.7 64-64H160c0 35.3 28.7 64 64 64zm215.4-149.7c-19.3-20.8-55.4-52.1-55.4-154.3 0-77.7-54.5-139.9-128-155.2V32c0-17.7-14.3-32-32-32s-32 14.3-32 32v20.8C118.5 68.1 64 130.3 64 208c0 102.2-36.1 133.5-55.4 154.3-6 6.5-8.6 14.2-8.6 21.7 0 16.4 12.9 32 32.1 32h383.8c19.2 0 32.1-15.6 32.1-32 0-7.5-2.6-15.2-8.6-21.7z'/%3E%3C/svg%3E\")";
+    const dashboardDropdown = `.tdx-dashboard .tdx-control-bar--filter > .tdx-dropdown:is(
+        [aria-label="Group By Options"], [aria-label="Filters Builder"],
+        [aria-label="Report Filters"], [aria-label="Configure Grid"]
+    )`;
+    const ticketDetail = "form:has(#thTicket_spnTitle)";
+    const resultsGrid = "table.tdclient-grid";
+    const fixedHeader = `:is(form:has(${resultsGrid}), ${ticketDetail}) #divHeader`;
+    const fixedToolbar = `${fixedHeader} :is(.tdx-button-bar, #divTabHeader)`;
     const pageCss = `
         :root {
             --tdx-link-color: ${DODGER_BLUE} !important;
@@ -21,6 +30,506 @@
             --tdx-primary: ${HEADER_GRAY} !important;
             --bs-primary: ${HEADER_GRAY} !important;
             --bs-primary-rgb: 153, 162, 177 !important;
+        }
+
+        /* One Dark surface colors sampled on Work Management and its TDNext frame. */
+        @media screen {
+            :root {
+                color-scheme: dark;
+                --tdx-dark-surface: ${PANEL_BG};
+                --tdx-dark-chrome: ${CONTROL_BG};
+                --tdx-dark-text: #abb2bf;
+                --tdx-dark-border: #545e6f;
+                --bs-body-bg: var(--tdx-dark-surface) !important;
+                --bs-body-color: ${HEADER_GRAY} !important;
+                --bs-border-color: var(--tdx-dark-border) !important;
+            }
+
+            /* Fallback for light surfaces outside the known TDX components. */
+            html body [data-tdx-tone~="surface"] { background-color: var(--tdx-dark-surface) !important; }
+            html body [data-tdx-tone~="control"] { background-color: var(--tdx-dark-chrome) !important; }
+            html body [data-tdx-tone~="control"]:is(:hover, :focus-visible, [aria-expanded=true]) {
+                background-color: #3b4250 !important;
+            }
+            html body [data-tdx-tone~="text"] {
+                color: var(--tdx-dark-text) !important;
+                -webkit-text-fill-color: currentColor !important;
+            }
+            html body [data-tdx-tone~="heading"] {
+                color: ${ICON_GRAY} !important;
+                -webkit-text-fill-color: currentColor !important;
+            }
+            html body [data-tdx-tone~="border"] { border-color: var(--tdx-dark-border) !important; }
+
+            ::-webkit-scrollbar-track { background-color: var(--tdx-dark-surface) !important; }
+            ::-webkit-scrollbar-thumb { background-color: var(--tdx-dark-border) !important; }
+            ::-webkit-scrollbar-thumb:hover { background-color: ${ICON_GRAY} !important; }
+
+            html,
+            body,
+            .tdx-main-container,
+            .tdx-navigation-tabs__home-tab--active {
+                background-color: var(--tdx-dark-surface) !important;
+            }
+
+            html {
+                color: var(--tdx-dark-text);
+            }
+
+            body {
+                color: ${HEADER_GRAY} !important;
+            }
+
+            body:has(.tdx-main-container, .tdx-header-container) {
+                background-color: var(--tdx-dark-chrome) !important;
+            }
+
+            .tdx-navigation-tab-bar,
+            #tabContainer {
+                background-color: var(--tdx-dark-chrome) !important;
+            }
+
+            #tabContainer > .tdx-navigation-tabs__tab,
+            .tdx-navigation-tabs__current-tabs-button,
+            .tdx-navigation-tabs__current-tabs-dropdown > .tdx-dropdown__selected,
+            #viewApplicationsButton {
+                background-color: var(--tdx-dark-chrome) !important;
+            }
+
+            #tabContainer > .tdx-navigation-tabs__tab.tdx-navigation-tabs__tab--active,
+            #tabContainer > .tdx-navigation-tabs__tab:is(:hover, :focus-within, [aria-selected="true"], :has([role="tab"][aria-selected="true"])) {
+                background-color: var(--tdx-dark-surface) !important;
+            }
+
+            .tdx-navigation-tab-bar .tdx-navigation-tabs__current-tabs-button,
+            .tdx-navigation-tab-bar .tdx-navigation-tabs__current-tabs-dropdown,
+            .tdx-navigation-tab-bar .tdx-navigation-tabs__current-tabs-dropdown :is(button, .tdx-dropdown__selected),
+            #viewApplicationsButton {
+                background: var(--tdx-dark-chrome) !important;
+                border-color: rgba(110, 122, 145, 0.24) !important;
+            }
+
+            .tdx-navigation-tab-bar .tdx-navigation-tabs__current-tabs-button::before,
+            .tdx-navigation-tab-bar .tdx-navigation-tabs__current-tabs-dropdown > .tdx-dropdown__selected::before {
+                background: transparent !important;
+            }
+
+            #notificationIcon.tdx-icon__encircled {
+                background-color: var(--tdx-dark-surface) !important;
+            }
+
+            [aria-label="Change Dashboard"] > .tdx-dropdown__selected {
+                color: ${ICON_GRAY} !important;
+                -webkit-text-fill-color: ${ICON_GRAY} !important;
+            }
+
+            ${dashboardDropdown} {
+                background: ${CONTROL_BG} !important;
+                border-color: ${CONTROL_BG} !important;
+            }
+
+            ${dashboardDropdown},
+            ${dashboardDropdown} > :is(.tdx-icon, span, .tdx-no-pointer-events),
+            .tdx-control-bar--filter :is(.tdx-dropdown__selected, .tdx-dropdown__selected *, [role="combobox"], filter-builder button, filter-builder button *),
+            .tdx-control-bar--filter #filter-builder :is(button, button *, [role="button"], [role="button"] *),
+            .tdx-dashboard .k-grid .k-table-th :is(a, button, .k-link, .k-link *),
+            .tdx-workmgmt-container__header :is(button, button *) {
+                color: ${HEADER_GRAY} !important;
+                -webkit-text-fill-color: ${HEADER_GRAY} !important;
+                fill: ${HEADER_GRAY} !important;
+            }
+
+            .tdx-control-bar--filter :is(.tdx-dropdown__selected, .tdx-dropdown__selected *, #filter-builder button, #filter-builder button *) {
+                --tdx-primary: ${HEADER_GRAY} !important;
+            }
+
+            body.tdx-single-page-container--framed:has(.tdx-workmgmt-feed-widget-container__iframe),
+            .tdx-dashboard__widget-container:has(> .tdx-workmgmt-feed-widget-container__iframe) {
+                background-color: var(--tdx-dark-surface) !important;
+            }
+
+            .tdx-dashboard__widget-container > .tdx-workmgmt-feed-widget-container__iframe {
+                border-radius: inherit !important;
+            }
+
+            /* TDNext ticket and inventory pages share a fixed header. */
+            ${fixedHeader} {
+                background: var(--tdx-dark-surface) !important;
+            }
+
+            ${fixedToolbar},
+            ${fixedToolbar} .btn {
+                background: var(--tdx-dark-chrome) !important;
+                border-color: transparent !important;
+                box-shadow: none !important;
+            }
+
+            ${fixedToolbar} :is(.btn, .btn *, .nav-pills > li > a, .nav-pills > li > a *) {
+                color: ${HEADER_GRAY} !important;
+                -webkit-text-fill-color: currentColor !important;
+                fill: currentColor !important;
+            }
+
+            ${fixedToolbar} :is(.btn, .nav-pills > li > a):is(:hover, :focus-visible, [aria-expanded="true"]) {
+                background: #3b4250 !important;
+            }
+
+            #thTicket_spnTitle,
+            #upGrid:has(${resultsGrid}) h1,
+            #upGrid:has(${resultsGrid}) h1 span {
+                color: ${ICON_GRAY} !important;
+                -webkit-text-fill-color: currentColor !important;
+            }
+
+            ${resultsGrid} :is(thead, .TDGridHeader, th, th a) {
+                background-color: var(--tdx-dark-surface) !important;
+            }
+
+            ${resultsGrid} :is(th, th *) {
+                color: ${LABEL_GRAY} !important;
+                -webkit-text-fill-color: currentColor !important;
+                fill: currentColor !important;
+            }
+
+            ${resultsGrid},
+            ${resultsGrid} :is(tr, th, td) {
+                border-color: #312c49 !important;
+            }
+
+            ${resultsGrid} tbody td,
+            ${resultsGrid} tbody td > span:not([onclick], [role="button"], .badge, .status, .label) {
+                color: ${HEADER_GRAY} !important;
+                -webkit-text-fill-color: currentColor !important;
+            }
+
+            ${resultsGrid} tbody tr:hover > td {
+                background-color: #2f343d !important;
+            }
+
+            ${resultsGrid} tbody tr:is(.selected, [aria-selected="true"], :has(input:checked)) > td {
+                background-color: #384358 !important;
+            }
+
+            /* Ticket detail, including the requestor and attachment cards. */
+            ${ticketDetail} #divHeader :is(.copyButton, .nav-tabs > li > a) {
+                background: var(--tdx-dark-surface) !important;
+                border-color: #3b4250 !important;
+                box-shadow: none !important;
+            }
+
+            ${ticketDetail} #divHeader :is(.copyButton, .copyButton *, .nav-tabs a, .nav-tabs a *) {
+                color: ${HEADER_GRAY} !important;
+                -webkit-text-fill-color: currentColor !important;
+            }
+
+            ${ticketDetail} #divHeader :is(.copyButton:hover, .nav-tabs > li.active > a, .nav-tabs > li > a:hover) {
+                background: var(--tdx-dark-chrome) !important;
+                border-color: var(--tdx-dark-border) !important;
+            }
+
+            #thTicket_lblStatus.status-danger {
+                background: #60001c !important;
+                color: #ff90a8 !important;
+                -webkit-text-fill-color: currentColor !important;
+            }
+
+            .js-open-monitor .btn:is(:hover, :focus-visible, :active) {
+                background: var(--tdx-dark-chrome) !important;
+                border-color: var(--tdx-dark-border) !important;
+            }
+
+            #upHeader .js-open-monitor .label-success {
+                background: #105735 !important;
+                color: #91e6b6 !important;
+                -webkit-text-fill-color: currentColor !important;
+            }
+
+            ${ticketDetail} #divContent :is(.panel, .panel-heading, .panel-body, .panel-footer, .modal-dialog) {
+                background: var(--tdx-dark-surface) !important;
+                border-color: #312c49 !important;
+                color: var(--tdx-dark-text) !important;
+            }
+
+            ${ticketDetail} #divContent :is(h2, .panel-title) {
+                color: ${HEADER_GRAY} !important;
+                border-color: #312c49 !important;
+            }
+
+            ${ticketDetail} #divContent :is(.disp-group, .disp-group > div, .media-body, .js-attachments-body, .js-attachments-header),
+            ${ticketDetail} .disp-group > div span:not(.control-label, .label, a *, button *, [role="button"] *) {
+                color: var(--tdx-dark-text) !important;
+                -webkit-text-fill-color: currentColor !important;
+            }
+
+            ${ticketDetail} .profile-image.initials {
+                background-color: #353b46 !important;
+                color: #bbc8e0 !important;
+            }
+
+            ${ticketDetail} #divAttachments .alert-info {
+                background-color: #0b495e !important;
+                border-color: #0b495e !important;
+                color: #86dcf5 !important;
+            }
+
+            .feed .nav-pills > .nav-item > button.btn-default {
+                background: ${CONTROL_BG} !important;
+                border-color: ${CONTROL_BG} !important;
+                box-shadow: none !important;
+            }
+
+            .feed .nav-pills > .nav-item > button.btn-default.active {
+                border-color: ${ICON_GRAY} !important;
+            }
+
+            .feed .feed-child-box,
+            .feed .feed-item-text pre {
+                background-color: var(--tdx-dark-chrome) !important;
+                color: var(--tdx-dark-text) !important;
+                border-color: var(--tdx-dark-border) !important;
+            }
+
+            .feed .feed-child-box :is(.feed-participant-name, .feed-item-text) {
+                color: var(--tdx-dark-text) !important;
+            }
+
+            .feed .feed-child-box .reply-context {
+                color: ${HEADER_GRAY} !important;
+            }
+
+            .tdx-leftnav .tdx-leftnav__container {
+                background-color: var(--tdx-dark-surface) !important;
+                border-color: rgba(110, 122, 145, 0.2) !important;
+            }
+
+            .tdx-leftnav .tdx-leftnav__link {
+                background-color: transparent !important;
+            }
+
+            .tdx-leftnav .tdx-leftnav__link:not(:hover, :focus-visible, .tdx-leftnav__item--active > .tdx-leftnav__item-option > a) {
+                color: ${ICON_GRAY} !important;
+                -webkit-text-fill-color: ${ICON_GRAY} !important;
+            }
+
+            .tdx-leftnav .tdx-leftnav__link span {
+                color: inherit !important;
+                -webkit-text-fill-color: inherit !important;
+            }
+
+            .tdx-leftnav .tdx-leftnav__item--active > .tdx-leftnav__item-option > .tdx-leftnav__link,
+            .tdx-leftnav .tdx-leftnav__link:is(:hover, :focus-visible) {
+                background-color: var(--tdx-dark-chrome) !important;
+            }
+
+            .tdx-workmgmt-container__header--headline .tdx-headline {
+                color: ${ICON_GRAY} !important;
+                -webkit-text-fill-color: ${ICON_GRAY} !important;
+            }
+
+            /* Wide dashboard tables scroll on the grid itself. Keep edge columns readable. */
+            .tdx-dashboard :is(.tdx-table-fade-left, .tdx-table-fade-right) {
+                background-image: none !important;
+                pointer-events: none !important;
+            }
+
+            .tdx-dashboard .k-grid.k-overflow-x-auto::-webkit-scrollbar-track {
+                background-color: var(--tdx-dark-chrome) !important;
+            }
+
+            .tdx-dashboard .k-grid.k-overflow-x-auto::-webkit-scrollbar-thumb {
+                background-color: var(--tdx-dark-border) !important;
+                border-width: 3px !important;
+            }
+
+            .tdx-dashboard .k-grid.k-overflow-x-auto::-webkit-scrollbar-thumb:hover {
+                background-color: ${ICON_GRAY} !important;
+            }
+
+            :is(.tdx-main-container, .k-grid-content, .tdx-leftnav__menu) {
+                scrollbar-color: var(--tdx-dark-border) var(--tdx-dark-surface);
+            }
+
+            :is(.tdx-main-container, .k-grid-content, .tdx-leftnav__menu)::-webkit-scrollbar-track {
+                background-color: var(--tdx-dark-surface);
+            }
+
+            :is(.tdx-main-container, .k-grid-content, .tdx-leftnav__menu)::-webkit-scrollbar-thumb {
+                background-color: var(--tdx-dark-border);
+            }
+
+            ::selection {
+                background-color: #004daa;
+                color: #e8e6e3;
+            }
+
+            :is(input:not([type]), input[type="text"], input[type="search"], input[type="email"],
+                input[type="password"], input[type="url"], input[type="tel"], input[type="number"],
+                input[type="date"], input[type="datetime-local"], input[type="time"], textarea, select) {
+                background-color: var(--tdx-dark-surface) !important;
+                border-color: var(--tdx-dark-border);
+                color: var(--tdx-dark-text);
+            }
+
+            :is(.form-control, .form-select, .k-input, .k-picker) {
+                background-color: var(--tdx-dark-surface) !important;
+                border-color: #4b5362 !important;
+                color: ${TITLE_GRAY} !important;
+            }
+
+            /* CKEditor uses a dark image sprite for the formatting tools. */
+            .cke_top :is(.cke_toolgroup, .cke_combo_button, .cke_button) {
+                background: var(--tdx-dark-chrome) !important;
+                border-color: var(--tdx-dark-border) !important;
+                box-shadow: none !important;
+            }
+
+            .cke_top .cke_button .cke_button_icon {
+                filter: invert(1) grayscale(1) brightness(1.2) !important;
+                opacity: 1 !important;
+            }
+
+            .cke_top .cke_button_disabled .cke_button_icon {
+                opacity: 0.5 !important;
+            }
+
+            .cke_top :is(.cke_combo_text, .cke_button_label) {
+                color: #dce2ec !important;
+                -webkit-text-fill-color: currentColor !important;
+                text-shadow: none !important;
+            }
+
+            .cke_top :is(.cke_combo_arrow, .cke_button_arrow) {
+                border-top-color: #c5cedd !important;
+            }
+
+            .cke_top :is(.cke_button:not(.cke_button_disabled), .cke_combo_button):is(:hover, :focus-visible) {
+                background: #424c5e !important;
+            }
+
+            .cke_top :is(.cke_button.cke_button_on, .cke_combo_on .cke_combo_button) {
+                background: #385679 !important;
+            }
+
+            ::placeholder {
+                color: #8c95a7 !important;
+            }
+
+            :is(.dropdown-menu, [role="menu"], .modal-content, .k-popup, .k-menu-popup, .k-window-content) {
+                background-color: var(--tdx-dark-surface) !important;
+                border-color: rgba(110, 122, 145, 0.2) !important;
+                color: ${TITLE_GRAY} !important;
+            }
+
+            /* TDX paints both rows and links, sometimes inside extra wrappers. */
+            html body :is(.dropdown-menu, [role="menu"])
+                :is(li:not(.divider, [role="separator"]), li > a, li > button, .dropdown-item, [role="menuitem"]) {
+                background-color: var(--tdx-dark-surface) !important;
+            }
+
+            html body :is(.dropdown-menu, [role="menu"])
+                :is(li > a, li > button, .dropdown-item, [role="menuitem"]):is(:hover, :focus, .active, li.active > *):not(:disabled, .disabled, .disabled *, [aria-disabled="true"]) {
+                background-color: #3b4250 !important;
+                color: var(--tdx-dark-text) !important;
+                -webkit-text-fill-color: currentColor !important;
+            }
+
+            :is(.k-grid, .k-grid-content, .k-pager, .tdx-control-bar--filter) {
+                background-color: var(--tdx-dark-surface) !important;
+                color: ${HEADER_GRAY} !important;
+            }
+
+            .k-grid-header {
+                background-color: #2c313a !important;
+                color: #939cad !important;
+            }
+
+            .k-grid :is(.k-table-th, th.k-header) {
+                background-color: var(--tdx-dark-surface) !important;
+                color: #7f899d !important;
+            }
+
+            .k-grid :is(.k-table-tbody, .k-grid-content tbody) > tr {
+                --tdx-dark-row: var(--tdx-dark-surface);
+                background-color: var(--tdx-dark-row) !important;
+                color: ${HEADER_GRAY} !important;
+            }
+
+            .k-grid :is(.k-table-tbody, .k-grid-content tbody) > tr > td {
+                background-color: var(--tdx-dark-row) !important;
+                border-color: #312c49 !important;
+                color: inherit !important;
+            }
+
+            .k-grid :is(.k-table-tbody, .k-grid-content tbody) > tr:is(:hover, .k-hover) {
+                --tdx-dark-row: #2f343d;
+            }
+
+            .k-grid :is(.k-table-tbody, .k-grid-content tbody) > tr:is(.k-selected, .k-state-selected, [aria-selected="true"]) {
+                --tdx-dark-row: #36465c;
+            }
+
+            .k-pager.k-grid-pager .k-pager-numbers-wrap button.k-button,
+            .k-pager :is(button.k-pager-nav, .k-pager-numbers .k-button, .k-picker, .k-input-button) {
+                --tdx-pager-button-bg: var(--tdx-dark-surface);
+                background: var(--tdx-pager-button-bg) !important;
+                border-color: transparent !important;
+                box-shadow: none !important;
+            }
+
+            .k-pager.k-grid-pager .k-pager-numbers-wrap button.k-button:is(.k-selected, .k-state-selected, [aria-current="page"], :enabled:not(.k-disabled, [aria-disabled="true"]):hover, :focus-visible),
+            .k-pager.k-grid-pager :is(.k-pager-nav, .k-pager-numbers .k-button, .k-input-button):is(.k-selected, .k-state-selected, [aria-current="page"]),
+            .k-pager.k-grid-pager :is(.k-pager-nav, .k-pager-numbers .k-button, .k-input-button):not(:disabled, .k-disabled, [aria-disabled="true"]):is(:hover, :focus-visible, :active) {
+                --tdx-pager-button-bg: var(--tdx-dark-chrome);
+            }
+
+            .k-pager :is(button.k-pager-nav, .k-pager-first, .k-pager-last, .k-pager-prev, .k-pager-next) {
+                appearance: none;
+            }
+
+            .k-pager :is(.k-pager-nav, .k-pager-first, .k-pager-last, .k-pager-prev, .k-pager-next, .k-input-button)::before {
+                background: transparent !important;
+            }
+
+            .k-pager :is(.k-pager-nav, .k-pager-first, .k-pager-last, .k-pager-prev, .k-pager-next, .k-input-button),
+            .k-pager :is(.k-pager-nav, .k-pager-first, .k-pager-last, .k-pager-prev, .k-pager-next, .k-input-button) * {
+                color: ${HEADER_GRAY} !important;
+                -webkit-text-fill-color: ${HEADER_GRAY} !important;
+                fill: currentColor !important;
+            }
+
+            .k-button-solid-base:not(:hover, :active, .k-selected) {
+                background-color: #2c3039;
+                border-color: rgba(110, 122, 145, 0.08);
+                color: #939cad;
+            }
+
+            .tdx-chart svg text,
+            tdx-chart svg text {
+                fill: ${TITLE_GRAY};
+            }
+
+            .tdx-dashboard .k-chart {
+                background-color: var(--tdx-dark-surface) !important;
+            }
+
+            /* Kendo draws the chart and plot backgrounds before the data groups. */
+            .tdx-dashboard .k-chart svg > g > :is(path, rect):nth-child(-n+2)[fill]:not([fill="none"], [fill="transparent"]):is(:not([stroke]), [stroke="none"]) {
+                fill: var(--tdx-dark-surface) !important;
+            }
+
+            .tdx-dashboard .k-chart svg text {
+                fill: ${TITLE_GRAY} !important;
+            }
+
+            .tdx-dashboard .k-chart svg path[fill="none"][stroke="rgba(0, 0, 0, 0.08)"] {
+                stroke: rgba(171, 178, 191, 0.08);
+            }
+
+            .tdx-dashboard .k-chart svg [fill="#00608a" i],
+            .tdx-dashboard .k-chart svg [fill="rgb(0, 96, 138)"],
+            .tdx-dashboard .k-chart svg [fill="rgb(0, 77, 110)"] {
+                fill: #48c8ff !important;
+            }
         }
     
         .tdx-leftnav-toggle .tdx-icon__encircled--active,
@@ -422,7 +931,7 @@
             stroke: ${PANEL_BG} !important;
         }
     
-        #tdx-workmgmt-container-collection svg g > path[stroke-width="0"][fill-opacity="0.6"] {
+        .tdx-dashboard .k-chart svg g > path[stroke-width="0"][fill-opacity="0.6"] {
             fill-opacity: 0 !important;
             stroke-opacity: 0 !important;
         }
@@ -459,6 +968,28 @@
                         accent-color: ${DODGER_BLUE} !important;
                     }
                    `;
+
+    const searchCss = `
+        @media screen {
+            .tdx-searchbar__textbox {
+                background-color: ${PANEL_BG} !important;
+                color: ${TITLE_GRAY} !important;
+            }
+
+            .tdx-searchbar__textbox:not(:focus) {
+                border-color: rgba(110, 122, 145, 0.2) !important;
+            }
+
+            :host(#globalSearchBar) .tdx-searchbar__textbox {
+                background-color: #343943 !important;
+            }
+
+            .tdx-searchbar__textbox::placeholder,
+            .tdx-searchbar__icon {
+                color: #8c95a7 !important;
+            }
+        }
+    `;
     
     function looksLikeTdxDocument(doc) {
         const url = doc?.URL || "";
@@ -480,11 +1011,11 @@
                        );
     }
     
-    function installStyle(doc, id, css) {
-        const root = doc.head || doc.documentElement;
+    function installStyle(doc, id, css, shadowRoot) {
+        const root = shadowRoot || doc.head || doc.documentElement;
         if (!root) return;
         
-        let style = doc.getElementById(id);
+        let style = (shadowRoot || doc).getElementById(id);
         if (!style) {
             style = doc.createElement("style");
             style.id = id;
@@ -503,12 +1034,8 @@
     function isPurple(value) {
         const rgb = parseRgb(value);
         if (!rgb) return false;
-        return rgb.b >= 85 &&
-        rgb.r >= 60 &&
-        rgb.g <= 170 &&
-        rgb.b >= rgb.g - 5 &&
-        rgb.r >= rgb.g - 30 &&
-        (rgb.b - rgb.g > 5 || rgb.r - rgb.g > 5 || rgb.b > 130);
+        // Blue-gray theme colors have more green than red. Leave those intact.
+        return rgb.r >= 60 && rgb.r >= rgb.g && rgb.b >= 85 && rgb.b - rgb.g > 5;
     }
     
     function isLabelLike(element) {
@@ -539,6 +1066,8 @@
             ].filter(Boolean).join(" "));
             
             if (!isTargetControlLabel(label)) continue;
+            // Let the fixed toolbar's CSS handle hover and expanded states.
+            if (element.closest(fixedHeader) || element.closest('.dropdown-menu, [role="menu"]')) continue;
             
             const control = element.closest("button, a, [role='button'], .btn, .dropdown-toggle, [aria-haspopup]") || element;
             control.style.setProperty("background-color", CONTROL_BG, "important");
@@ -612,6 +1141,7 @@
         ].join(", ");
 
         for (const element of doc.querySelectorAll(selector)) {
+            if (element.matches("#upHeader .js-open-monitor .label-success")) continue;
             const style = doc.defaultView.getComputedStyle(element);
 
             if (isLabelLike(element)) {
@@ -627,7 +1157,7 @@
                 element.style.setProperty("text-decoration-color", color, "important");
             }
 
-            if (!isLabelLike(element) && isPurple(style.backgroundColor)) {
+            if (!isLabelLike(element) && isPurple(style.backgroundColor) && !neutralLight(style.backgroundColor)) {
                 element.style.setProperty("background-color", HEADER_GRAY, "important");
                 element.style.setProperty("border-color", HEADER_GRAY, "important");
             }
@@ -645,33 +1175,149 @@
         }
     }
 
-    function applyStyles() {
-        eachReachableDocument((doc) => {
-            if (!looksLikeTdxDocument(doc)) return;
-            installStyle(doc, PAGE_STYLE_ID, pageCss);
-            repaintRemainingPurple(doc);
-            repaintNamedControls(doc);
-                        repaintKnowledgeBaseArticleOption(doc);
-            repaintHomeIcon(doc);
-            if (looksLikeFeedDocument(doc)) {
-                installStyle(doc, FEED_STYLE_ID, feedCss);
+    function applyStyles(doc) {
+        if (!doc || !looksLikeTdxDocument(doc)) return;
+        installStyle(doc, PAGE_STYLE_ID, pageCss);
+        for (const bar of doc.querySelectorAll("tdx-search-bar#globalSearchBar, .tdx-leftnav tdx-search-bar, .tdx-action-menu-input tdx-search-bar")) {
+            if (bar.shadowRoot) installStyle(doc, SEARCH_STYLE_ID, searchCss, bar.shadowRoot);
+        }
+        repaintRemainingPurple(doc);
+        repaintNamedControls(doc);
+        repaintKnowledgeBaseArticleOption(doc);
+        repaintHomeIcon(doc);
+        if (looksLikeFeedDocument(doc)) {
+            installStyle(doc, FEED_STYLE_ID, feedCss);
+        }
+    }
+
+    // Classify the site's colors after component rules apply. Never recolor media,
+    // semantic badges or editor contents based on the colors of their parents.
+    const protectedContent = "svg, canvas, video, img, picture, [contenteditable], [role=img], .badge, .status, .label, .k-chart, .tdx-chart";
+
+    function neutralLight(value) {
+        const rgb = parseRgb(value);
+        if (!rgb || /rgba.*,[ ]*0(?:\.[0-6]\d*)?\)$/.test(value)) return false;
+        const { r, g, b } = rgb;
+        const min = Math.min(r, g, b);
+        return min >= 190 && Math.max(r, g, b) - min <= 34;
+    }
+
+    function darkInk(value) {
+        const rgb = parseRgb(value);
+        return rgb && Math.max(rgb.r, rgb.g, rgb.b) < 115 && !value.startsWith("rgba");
+    }
+
+    function adaptSurfaces(doc, roots, protectedTrees) {
+        const view = doc.defaultView;
+        if (!view || !doc.body) return;
+        const elements = new Set();
+        for (const root of roots) {
+            if (!root.isConnected || !doc.body.contains(root)) continue;
+            elements.add(root);
+            for (const child of root.querySelectorAll("*")) elements.add(child);
+        }
+
+        // Reset stale classifications before measuring recycled rows and controls.
+        // Keep all writes outside the computed-style pass to avoid layout thrashing.
+        for (const el of elements) el.removeAttribute("data-tdx-tone");
+        const changes = new Map();
+        for (const el of elements) {
+            protectedTrees.delete(el);
+            if (protectedTrees.has(el.parentElement) || el.closest(protectedContent)) {
+                protectedTrees.add(el);
+                continue;
             }
-        });
+            const style = view.getComputedStyle(el);
+            const bg = style.backgroundColor;
+            const transparent = bg === "transparent" || bg === "rgba(0, 0, 0, 0)";
+            const light = !transparent && neutralLight(bg);
+            const rgb = transparent ? null : parseRgb(bg);
+            // Keep text on saturated or image backgrounds paired with its original surface.
+            if (style.backgroundImage !== "none" ||
+                (!transparent && !light && (!rgb || Math.max(rgb.r, rgb.g, rgb.b) > 120))) {
+                protectedTrees.add(el);
+                continue;
+            }
+            const tones = [];
+            if (light) {
+                tones.push(el.matches("button, .btn, [role=button], [role=toolbar], nav, .active, [aria-selected=true]") ? "control" : "surface");
+            }
+            if (darkInk(style.webkitTextFillColor || style.color)) {
+                tones.push(el.matches("h1,h2,h3,[role=heading]") ? "heading" : "text");
+            }
+            if (["Top", "Right", "Bottom", "Left"].some(side =>
+                style["border" + side + "Width"] !== "0px" && neutralLight(style["border" + side + "Color"]))) {
+                tones.push("border");
+            }
+            if (tones.length) changes.set(el, tones.join(" "));
+        }
+        for (const [el, tones] of changes) el.setAttribute("data-tdx-tone", tones);
     }
 
     function observeDocument(doc) {
-        if (!doc?.documentElement || doc.documentElement.dataset.tdxThemeObserved === "true") return;
+        if (!doc?.body || !looksLikeTdxDocument(doc) || doc.documentElement.dataset.tdxThemeObserved) return;
         doc.documentElement.dataset.tdxThemeObserved = "true";
-        new MutationObserver(applyStyles).observe(doc.documentElement, { childList: true, subtree: true });
+        const pending = new Set();
+        const protectedTrees = new WeakSet();
+        let scheduled = false;
+        let structureChanged = false;
+        function enqueue(root) {
+            pending.add(root);
+            if (scheduled) return;
+            scheduled = true;
+            doc.defaultView.setTimeout(() => {
+                scheduled = false;
+                if (structureChanged) {
+                    structureChanged = false;
+                    applyStyles(doc);
+                }
+                const roots = [...pending].filter(el => {
+                    for (let p = el.parentElement; p; p = p.parentElement) {
+                        if (pending.has(p)) return false;
+                    }
+                    return true;
+                });
+                pending.clear();
+                adaptSurfaces(doc, roots, protectedTrees);
+            });
+        }
+        const observer = new MutationObserver(records => {
+            for (const record of records) {
+                if (record.target.closest?.("style, head")) {
+                    enqueue(doc.body);
+                } else if (record.type === "attributes") {
+                    if (record.attributeName !== "style" || record.oldValue !== record.target.getAttribute("style")) {
+                        enqueue(record.target);
+                    }
+                } else {
+                    for (const node of record.addedNodes) {
+                        if (node.nodeType === 1) {
+                            structureChanged = true;
+                            enqueue(node);
+                        } else if (node.nodeType === 3) enqueue(record.target);
+                    }
+                }
+            }
+        });
+        adaptSurfaces(doc, [doc.body], protectedTrees);
+        observer.observe(doc.documentElement, {
+            childList: true, subtree: true, attributeOldValue: true,
+            attributeFilter: ["class", "style", "aria-selected", "aria-expanded", "hidden"]
+        });
+        doc.addEventListener("load", event => {
+            if (event.target.matches?.("link[rel=stylesheet]")) enqueue(doc.body);
+            if (event.target.matches?.("iframe")) tick();
+        }, true);
     }
 
     function tick() {
-        applyStyles();
-        eachReachableDocument(observeDocument);
+        eachReachableDocument(doc => {
+            applyStyles(doc);
+            observeDocument(doc);
+        });
     }
 
     tick();
     window.addEventListener("load", tick, { once: false });
     window.addEventListener("focus", tick, { passive: true });
-    setInterval(tick, 1000);
 })();

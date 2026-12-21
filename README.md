@@ -8,12 +8,13 @@ It replaces the default purple accent styling with **Dodger Blue** (`#1E90FF`), 
 
 ## Features
 
-- Dark panel and control backgrounds for TDX Work Management / TDNext
+- One Dark palette for TDX Work Management / TDNext surfaces, grids, menus, and form controls
 - Dodger Blue links, tabs, and primary actions instead of purple accents
 - Soft gray headers, labels, and navigation icons
 - Custom home and notification icons tuned for dark chrome
 - Works across nested TDX iframes and re-applies styles as the page updates
-- Continuously scrub remaining purple text/icons that slip through CSS alone
+- Detect light neutral surfaces, pale borders and dark text on unfamiliar layouts, including newly inserted content
+- Reuse shared grid styles across search results and batch page changes without a repeating timer
 
 ## Supported sites
 
@@ -56,8 +57,11 @@ Theme colors used by the content script:
 | Labels | `#8D96A8` |
 | Icons | `#889FC7` |
 | Titles | `#A0A8B7` |
-| Panel background | `#262A31` |
+| Panel background | `#282C34` |
 | Control background | `#2E333C` |
+| Base text | `#ABB2BF` |
+| Base border | `#545E6F` |
+| Text selection | `#004DAA` / `#E8E6E3` |
 
 ## Project structure
 
@@ -84,3 +88,10 @@ macOS Dark TDX Theme/
 ## License
 
 No license file is included in this repository yet. If you plan to redistribute, add an explicit license.
+
+
+## Testing the adaptive theme
+
+Run `swift Tests/AdaptiveTheme.swift` from the project root on macOS. The test loads a local WebKit fixture with unfamiliar markup and checks the initial colors, new content, and a row changing into a warning state. It needs no TDX login.
+
+The automatic fallback handles common HTML colors. It leaves images, gradients, charts, badges and editable regions to the site or dedicated component rules. Check custom widgets in Safari when changing these rules.
