@@ -43,6 +43,24 @@ final class ThemeCheck: NSObject, WKNavigationDelegate {
                 check(".cke_button_on", bg, "rgb(56, 86, 121)");
                 check(".cke_button_off", bg, "rgb(66, 76, 94)");
                 check("[contenteditable] img", "filter", "none");
+                check("#homeTab", bg, surface);
+                document.querySelector("#homeTab").classList.remove("tdx-navigation-tabs__home-tab--active");
+                await new Promise(resolve => setTimeout(resolve, 100));
+                check("#homeTab", bg, "rgba(0, 0, 0, 0)");
+                document.querySelector("#homeTab").classList.add("test-hover");
+                check("#homeTab", bg, surface);
+                document.querySelector("#homeTab").classList.remove("test-hover");
+                check("#homeTab", bg, "rgba(0, 0, 0, 0)");
+                const dashboard = document.querySelector('[aria-label="Change Dashboard"]');
+                dashboard.classList.add("test-hover");
+                check('[aria-label="Change Dashboard"]', bg, "rgb(46, 51, 60)");
+                check('[aria-label="Change Dashboard"] > .tdx-dropdown__selected', bg, "rgb(46, 51, 60)");
+                dashboard.classList.remove("test-hover");
+                dashboard.setAttribute("aria-expanded", "true");
+                check('[aria-label="Change Dashboard"]', bg, "rgb(46, 51, 60)");
+                check('[aria-label="Change Dashboard"] > .tdx-dropdown__selected', bg, "rgb(46, 51, 60)");
+                dashboard.setAttribute("aria-expanded", "false");
+                check('[aria-label="Change Dashboard"] > .tdx-dropdown__selected', bg, "rgba(0, 0, 0, 0)");
                 hover.remove();
                 const activeClass = "tdx-navigation-tabs__tab--active";
                 tab.nextElementSibling.classList.remove(activeClass);
@@ -97,6 +115,9 @@ web.loadHTMLString("""
         .dropdown-menu li, .dropdown-menu a, .dropdown-menu button, [role=menuitem] { background: white !important }
         .warning { background: #ffbe00; color: black }
         .tdx-navigation-tabs__tab.test-hover { background: white !important }
+        .tdx-navigation-tabs__home-tab.test-hover { background: white !important }
+        [aria-label="Change Dashboard"].test-hover > .tdx-dropdown__selected { background: white !important }
+        [aria-label="Change Dashboard"].test-hover { background: white !important }
         .btn.test-hover { background: #ebeaf4 !important }
         .status { background: #fff0f0 }
     </style>
@@ -104,6 +125,8 @@ web.loadHTMLString("""
         <li class="tdx-navigation-tabs__tab"><span role="tab">Search</span></li>
         <li class="tdx-navigation-tabs__tab tdx-navigation-tabs__tab--active"><span role="tab">Assets</span></li>
     </ul>
+    <ul id="tabContainer"><li id="homeTab" class="tdx-navigation-tabs__home-tab tdx-navigation-tabs__home-tab--active" role="tab"></li></ul>
+    <div aria-label="Change Dashboard" aria-expanded="false"><div class="tdx-dropdown__selected">Dashboard</div></div>
     <article class="unseen"><p>Value</p><a href="#">Link</a><button>Options</button></article>
     <div class="cke_top">
         <a href="#"><span class="cke_combo_text">Format</span></a>

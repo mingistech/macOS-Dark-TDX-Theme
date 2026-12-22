@@ -97,6 +97,7 @@
             }
 
             #tabContainer > .tdx-navigation-tabs__tab.tdx-navigation-tabs__tab--active,
+            #tabContainer > .tdx-navigation-tabs__home-tab:is(:hover, :focus-within, .tdx-navigation-tabs__home-tab--active),
             #tabContainer > .tdx-navigation-tabs__tab:is(:hover, :focus-within, [aria-selected="true"], :has([role="tab"][aria-selected="true"])) {
                 background-color: var(--tdx-dark-surface) !important;
             }
@@ -121,6 +122,12 @@
             [aria-label="Change Dashboard"] > .tdx-dropdown__selected {
                 color: ${ICON_GRAY} !important;
                 -webkit-text-fill-color: ${ICON_GRAY} !important;
+            }
+
+            [aria-label="Change Dashboard"]:is(:hover, :focus-within, [aria-expanded="true"]),
+            [aria-label="Change Dashboard"]:is(:hover, :focus-within, [aria-expanded="true"]) > .tdx-dropdown__selected,
+            [aria-label="Change Dashboard"] > .tdx-dropdown__selected:is(:hover, :focus-visible) {
+                background-color: var(--tdx-dark-chrome) !important;
             }
 
             ${dashboardDropdown} {
@@ -1041,6 +1048,8 @@
     function isLabelLike(element) {
         const tag = element.tagName?.toLowerCase() || "";
         const label = `${element.id || ""} ${element.className || ""}`.toLowerCase();
+        // "homeTab" contains the letters "meta" but is a navigation tab.
+        if (element.matches("#tabContainer > .tdx-navigation-tabs__home-tab")) return false;
         return tag === "dt" || tag === "label" ||
         element.matches("span.control-label, .control-label, .field-label, .detail-label, .form-label") ||
         label.includes("field") || label.includes("detail") || label.includes("meta") || label.includes("label");
