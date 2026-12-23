@@ -3,7 +3,32 @@ import AppKit
 import WebKit
 
 let app = NSApplication.shared
-let script = try String(contentsOfFile: "Shared (Extension)/Resources/content.js", encoding: .utf8)
+let resources = "Shared (Extension)/Resources/"
+func resource(_ name: String) throws -> String {
+    try String(contentsOfFile: resources + name, encoding: .utf8)
+}
+let popupHTML = try resource("popup.html").components(separatedBy: "<body>")[1]
+    .components(separatedBy: "</body>")[0]
+let popupJS = try resource("popup.js")
+let script = """
+// Model extension storage and run the real popup against a separate document.
+let settings = {}, onChange;
+window.browser = { storage: {
+    local: {
+        get: async () => settings,
+        set: async values => {
+            settings = values;
+            onChange({ paused: { newValue: values.paused } }, "local");
+        }
+    },
+    onChanged: { addListener: listener => { onChange = listener; } }
+} };
+window.openPopup = () => {
+    const document = new DOMParser().parseFromString(`\(popupHTML)`, "text/html");
+    \(popupJS)
+    return document;
+};
+""" + (try resource("content.js"))
 let web = WKWebView(frame: NSRect(x: 0, y: 0, width: 900, height: 600))
 
 final class ThemeCheck: NSObject, WKNavigationDelegate {
@@ -95,6 +120,34 @@ final class ThemeCheck: NSObject, WKNavigationDelegate {
                 await settle();
                 check("section", bg, "rgb(255, 190, 0)");
                 check("section", ink, "rgb(0, 0, 0)");
+                const actions = document.querySelector("#actions");
+                actions.style.marginLeft = "5px";
+                check("#actions", bg, "rgb(37, 41, 48)");
+                for (let cycle = 0; cycle < 2; cycle++) {
+                    const popup = openPopup();
+                    await settle();
+                    const toggle = popup.querySelector("button");
+                    if (toggle.textContent !== "Pause dark mode") errors.push("Missing pause action");
+                    toggle.click();
+                    window.dispatchEvent(new Event("focus"));
+                    row.className = "unseen";
+                    await settle();
+                    check("article", bg, "rgb(244, 243, 251)");
+                    check("section", bg, "rgb(244, 243, 251)");
+                    check("#actions", bg, "rgb(255, 255, 255)");
+                    check("#actions", "marginLeft", "5px");
+                    if (document.querySelector("[data-tdx-tone], [data-tdx-painted], [data-tdx-theme-observed]")) {
+                        errors.push("Theme markers left behind");
+                    }
+                    const reopened = openPopup();
+                    await settle();
+                    const resume = reopened.querySelector("button");
+                    if (resume.textContent !== "Resume dark mode") errors.push("Pause not saved");
+                    resume.click();
+                    await settle();
+                    check("section", bg, surface);
+                    check("#actions", bg, "rgb(37, 41, 48)");
+                }
                 return errors;
                 """, arguments: [:], in: nil, in: .page) { result in
                     guard case .success(let value) = result, let failures = value as? [Any],
@@ -143,6 +196,7 @@ web.loadHTMLString("""
         <li><a href="#">Choice</a></li>
         <span><li><button>Update</button></li></span>
     </ul>
+    <button id="actions" style="background-color:white">Actions</button>
     <table class="tdclient-grid"><thead><tr><th>Field</th></tr></thead></table>
     """, baseURL: URL(string: "https://teamdynamix.umich.edu/TDNext/Example"))
 DispatchQueue.main.asyncAfter(deadline: .now() + 12) { exit(2) }

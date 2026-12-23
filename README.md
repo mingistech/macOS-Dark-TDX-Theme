@@ -1,6 +1,6 @@
 # macOS Dark TDX Theme
 
-A Safari Web Extension that applies a macOS-inspired dark theme to [TeamDynamix](https://www.teamdynamix.com/) (TDX) work management and ticketing pages.
+A Safari Web Extension that applies a macOS-inspired dark theme across the University of Michigan’s [TeamDynamix](https://teamdynamix.umich.edu/) (TDX) site.
 
 It replaces the default purple accent styling with **Dodger Blue** (`#1E90FF`), soft gray labels, and darker panel controls so TDX feels closer to native macOS dark UI.
 
@@ -18,10 +18,7 @@ It replaces the default purple accent styling with **Dodger Blue** (`#1E90FF`), 
 
 ## Supported sites
 
-The extension currently targets University of Michigan TeamDynamix URLs:
-
-- `https://teamdynamix.umich.edu/TDWorkManagement/*`
-- `https://teamdynamix.umich.edu/TDNext/*`
+The theme runs on every HTTPS page at `teamdynamix.umich.edu`, including the homepage, TDClient, TDNext, Work Management, and future paths. Other hosts and subdomains are excluded.
 
 ## Requirements
 
@@ -38,6 +35,10 @@ The extension currently targets University of Michigan TeamDynamix URLs:
 5. Visit a supported TDX page — the theme injects automatically.
 
 On first enable, Safari may ask you to allow the extension for `teamdynamix.umich.edu`. Grant access so the content script can run.
+
+## Pause or resume
+
+Click the extension’s toolbar icon and choose **Pause dark mode** to restore the site’s original appearance across all TeamDynamix tabs. Choose **Resume dark mode** to turn it back on. Safari saves the setting locally for future visits. Neither action reloads your pages.
 
 ## How it works
 
@@ -95,3 +96,5 @@ No license file is included in this repository yet. If you plan to redistribute,
 Run `swift Tests/AdaptiveTheme.swift` from the project root on macOS. The test loads a local WebKit fixture with unfamiliar markup and checks the initial colors, new content, and a row changing into a warning state. It needs no TDX login.
 
 The automatic fallback handles common HTML colors. It leaves images, gradients, charts, badges and editable regions to the site or dedicated component rules. Check custom widgets in Safari when changing these rules.
+
+On macOS 15.4 or later, run `swift Tests/ManifestRoutes.swift` to check URL coverage with WebKit’s extension matcher.

@@ -1063,6 +1063,41 @@
         return /^(Actions|My Saved Searches|Edit Saved Searches|Group By:\s*None|Configure Grid|New|New Asset|Add|Update|Run Report|Page Size:\s*30(?:\s+30)?)$/i.test(normalizeControlText(text));
     }
     
+    // Keep only the declarations we changed. TDX may update other inline
+    // properties (or replace our values) while the theme is running.
+    const originalStyles = new WeakMap();
+    function paint(element, property, value) {
+        let changes = originalStyles.get(element);
+        if (!changes) {
+            changes = new Map();
+            originalStyles.set(element, changes);
+            element.setAttribute("data-tdx-painted", "");
+        }
+        const style = element.style;
+        const previous = changes.get(property);
+        if (!previous || style.getPropertyValue(property) !== previous.applied ||
+            style.getPropertyPriority(property) !== "important") {
+            changes.set(property, {
+                value: style.getPropertyValue(property),
+                priority: style.getPropertyPriority(property)
+            });
+        }
+        style.setProperty(property, value, "important");
+        changes.get(property).applied = style.getPropertyValue(property);
+    }
+
+    function restorePaint(element) {
+        const style = element.style;
+        for (const [property, old] of originalStyles.get(element) || []) {
+            if (style.getPropertyValue(property) === old.applied &&
+                style.getPropertyPriority(property) === "important") {
+                style.setProperty(property, old.value, old.priority);
+            }
+        }
+        originalStyles.delete(element);
+        element.removeAttribute("data-tdx-painted");
+    }
+
     function repaintNamedControls(doc) {
         if (!looksLikeTdxDocument(doc)) return;
         
@@ -1079,32 +1114,36 @@
             if (element.closest(fixedHeader) || element.closest('.dropdown-menu, [role="menu"]')) continue;
             
             const control = element.closest("button, a, [role='button'], .btn, .dropdown-toggle, [aria-haspopup]") || element;
-            control.style.setProperty("background-color", CONTROL_BG, "important");
-                        control.style.setProperty("background-image", "none", "important");
-                        control.style.setProperty("border-color", CONTROL_BG, "important");
+            paint(control, "background-color", CONTROL_BG);
+            paint(control, "background-image", "none");
+            paint(control, "border-color", CONTROL_BG);
             if (/^Actions$/i.test(label)) {
-                control.style.setProperty("background-color", "#252930", "important");
-                control.style.setProperty("border", "1px solid #616b7f", "important");
-                control.style.setProperty("color", DODGER_BLUE, "important");
-                control.style.setProperty("-webkit-text-fill-color", DODGER_BLUE, "important");
-                control.style.setProperty("fill", DODGER_BLUE, "important");
-                control.style.setProperty("box-shadow", "none", "important");
+                paint(control, "background-color", "#252930");
+                paint(control, "border-width", "1px");
+                paint(control, "border-style", "solid");
+                paint(control, "border-color", "#616b7f");
+                paint(control, "color", DODGER_BLUE);
+                paint(control, "-webkit-text-fill-color", DODGER_BLUE);
+                paint(control, "fill", DODGER_BLUE);
+                paint(control, "box-shadow", "none");
                 for (const child of control.querySelectorAll("*")) {
-                    child.style.setProperty("color", DODGER_BLUE, "important");
-                    child.style.setProperty("-webkit-text-fill-color", DODGER_BLUE, "important");
-                    child.style.setProperty("fill", DODGER_BLUE, "important");
+                    paint(child, "color", DODGER_BLUE);
+                    paint(child, "-webkit-text-fill-color", DODGER_BLUE);
+                    paint(child, "fill", DODGER_BLUE);
                 }
             }
             if (/^Edit Saved Searches$/i.test(label)) {
-                control.style.setProperty("background-color", "#2e333c", "important");
-                control.style.setProperty("background-image", "none", "important");
-                control.style.setProperty("border", "1px solid #2e333c", "important");
-                control.style.setProperty("box-shadow", "none", "important");
+                paint(control, "background-color", "#2e333c");
+                paint(control, "background-image", "none");
+                paint(control, "border-width", "1px");
+                paint(control, "border-style", "solid");
+                paint(control, "box-shadow", "none");
             }
-            if (/^(Run Report|Page Size:\s*30(?:\s+30)?)$/i.test(label)) {control.style.setProperty("color", DODGER_BLUE, "important");
-                control.style.setProperty("-webkit-text-fill-color", DODGER_BLUE, "important");
-                control.style.setProperty("fill", DODGER_BLUE, "important");
-                         }
+            if (/^(Run Report|Page Size:\s*30(?:\s+30)?)$/i.test(label)) {
+                paint(control, "color", DODGER_BLUE);
+                paint(control, "-webkit-text-fill-color", DODGER_BLUE);
+                paint(control, "fill", DODGER_BLUE);
+            }
         }
     }
 
@@ -1114,23 +1153,23 @@
         const noAssociation = doc.querySelector("input#noAssociation[type='radio']");
         if (!noAssociation) return;
         
-        noAssociation.style.setProperty("accent-color", DODGER_BLUE, "important");
+        paint(noAssociation, "accent-color", DODGER_BLUE);
     }
     
     function repaintHomeIcon(doc) {
         if (!looksLikeTdxDocument(doc)) return;
 
         for (const element of doc.querySelectorAll("#tabContainer #homeTab, #tabContainer #homeTab *")) {
-            element.style.setProperty("color", ICON_GRAY, "important");
-            element.style.setProperty("-webkit-text-fill-color", ICON_GRAY, "important");
-            element.style.setProperty("fill", ICON_GRAY, "important");
-            element.style.setProperty("stroke", ICON_GRAY, "important");
+            paint(element, "color", ICON_GRAY);
+            paint(element, "-webkit-text-fill-color", ICON_GRAY);
+            paint(element, "fill", ICON_GRAY);
+            paint(element, "stroke", ICON_GRAY);
 
             if (element.matches(".tdx-icon--home-on, .tdx-icon--home-off, .tdx-icon--home")) {
-                element.style.setProperty("content", HOME_ICON_SVG, "important");
-                element.style.setProperty("width", "14px", "important");
-                element.style.setProperty("height", "14px", "important");
-                element.style.setProperty("display", "inline-block", "important");
+                paint(element, "content", HOME_ICON_SVG);
+                paint(element, "width", "14px");
+                paint(element, "height", "14px");
+                paint(element, "display", "inline-block");
             }
         }
     }
@@ -1154,21 +1193,21 @@
             const style = doc.defaultView.getComputedStyle(element);
 
             if (isLabelLike(element)) {
-                element.style.setProperty("background-color", "transparent", "important");
-                element.style.setProperty("background-image", "none", "important");
-                element.style.setProperty("box-shadow", "none", "important");
+                paint(element, "background-color", "transparent");
+                paint(element, "background-image", "none");
+                paint(element, "box-shadow", "none");
             }
 
             if ((isPurple(style.color) || isPurple(style.webkitTextFillColor)) && !element.closest("a")) {
                 const color = isLabelLike(element) ? LABEL_GRAY : HEADER_GRAY;
-                element.style.setProperty("color", color, "important");
-                element.style.setProperty("-webkit-text-fill-color", color, "important");
-                element.style.setProperty("text-decoration-color", color, "important");
+                paint(element, "color", color);
+                paint(element, "-webkit-text-fill-color", color);
+                paint(element, "text-decoration-color", color);
             }
 
             if (!isLabelLike(element) && isPurple(style.backgroundColor) && !neutralLight(style.backgroundColor)) {
-                element.style.setProperty("background-color", HEADER_GRAY, "important");
-                element.style.setProperty("border-color", HEADER_GRAY, "important");
+                paint(element, "background-color", HEADER_GRAY);
+                paint(element, "border-color", HEADER_GRAY);
             }
         }
     }
@@ -1184,10 +1223,14 @@
         }
     }
 
+    const searchBars = "tdx-search-bar#globalSearchBar, .tdx-leftnav tdx-search-bar, .tdx-action-menu-input tdx-search-bar";
+    const sessions = new WeakMap();
     function applyStyles(doc) {
         if (!doc || !looksLikeTdxDocument(doc)) return;
+        // A frame can be reached both by its parent and its own content script.
+        if (doc.documentElement.dataset.tdxThemeObserved && !sessions.has(doc)) return;
         installStyle(doc, PAGE_STYLE_ID, pageCss);
-        for (const bar of doc.querySelectorAll("tdx-search-bar#globalSearchBar, .tdx-leftnav tdx-search-bar, .tdx-action-menu-input tdx-search-bar")) {
+        for (const bar of doc.querySelectorAll(searchBars)) {
             if (bar.shadowRoot) installStyle(doc, SEARCH_STYLE_ID, searchCss, bar.shadowRoot);
         }
         repaintRemainingPurple(doc);
@@ -1266,6 +1309,8 @@
     function observeDocument(doc) {
         if (!doc?.body || !looksLikeTdxDocument(doc) || doc.documentElement.dataset.tdxThemeObserved) return;
         doc.documentElement.dataset.tdxThemeObserved = "true";
+        const session = new AbortController();
+        sessions.set(doc, session);
         const pending = new Set();
         const protectedTrees = new WeakSet();
         let scheduled = false;
@@ -1275,6 +1320,7 @@
             if (scheduled) return;
             scheduled = true;
             doc.defaultView.setTimeout(() => {
+                if (session.signal.aborted) return;
                 scheduled = false;
                 if (structureChanged) {
                     structureChanged = false;
@@ -1313,20 +1359,58 @@
             childList: true, subtree: true, attributeOldValue: true,
             attributeFilter: ["class", "style", "aria-selected", "aria-expanded", "hidden"]
         });
+        session.signal.addEventListener("abort", () => observer.disconnect());
         doc.addEventListener("load", event => {
             if (event.target.matches?.("link[rel=stylesheet]")) enqueue(doc.body);
             if (event.target.matches?.("iframe")) tick();
-        }, true);
+        }, { capture: true, signal: session.signal });
     }
 
+    function restoreDocument(doc) {
+        const session = sessions.get(doc);
+        if (!session) return;
+        session.abort();
+        sessions.delete(doc);
+        delete doc.documentElement.dataset.tdxThemeObserved;
+        doc.getElementById(PAGE_STYLE_ID)?.remove();
+        doc.getElementById(FEED_STYLE_ID)?.remove();
+        for (const bar of doc.querySelectorAll(searchBars)) {
+            bar.shadowRoot?.getElementById(SEARCH_STYLE_ID)?.remove();
+        }
+        for (const el of doc.querySelectorAll("[data-tdx-tone]")) el.removeAttribute("data-tdx-tone");
+        for (const el of doc.querySelectorAll("[data-tdx-painted]")) restorePaint(el);
+    }
+
+    let enabled = false;
     function tick() {
+        if (!enabled) return;
         eachReachableDocument(doc => {
             applyStyles(doc);
             observeDocument(doc);
         });
     }
 
-    tick();
-    window.addEventListener("load", tick, { once: false });
+    function setPaused(paused) {
+        enabled = paused !== true;
+        if (enabled) tick();
+        else eachReachableDocument(restoreDocument);
+    }
+
+    window.addEventListener("load", tick);
     window.addEventListener("focus", tick, { passive: true });
+    let revision = 0;
+    async function readSetting() {
+        const request = ++revision;
+        const settings = await browser.storage.local.get("paused");
+        if (request === revision) setPaused(settings.paused);
+    }
+    browser.storage.onChanged.addListener((changes, area) => {
+        if (area !== "local" || !changes.paused) return;
+        revision++;
+        setPaused(changes.paused.newValue);
+    });
+    window.addEventListener("pageshow", event => {
+        if (event.persisted) readSetting();
+    });
+    readSetting();
 })();

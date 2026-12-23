@@ -1,15 +1,50 @@
 :root {
     color-scheme: light dark;
+    font: 13px system-ui;
 }
 
 body {
-    width: 100px;
-    padding: 10px;
-
-    font-family: system-ui;
-    text-align: center;
+    margin: 0;
+    padding: 16px;
+    width: 236px;
 }
 
-@media (prefers-color-scheme: dark) {
-    /* Dark Mode styles go here. */
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 15px;
+}
+
+#status {
+    font-size: 12px;
+    font-weight: 600;
+}
+
+#status[data-active="true"] {
+    color: light-dark(#137044, #70dfad);
+}
+
+p {
+    margin: 5px 0 14px;
+    color: light-dark(#505867, #bdc5d4);
+}
+
+button {
+    width: 100%;
+    padding: 8px;
+    font: inherit;
+    font-weight: 600;
+    color: white;
+    background: #0666c7;
+    border: none;
+    border-radius: 8px;
+}
+
+button:enabled:hover {
+    background: #0055ac;
+}
+
+button:disabled {
+    opacity: .65;
 }
